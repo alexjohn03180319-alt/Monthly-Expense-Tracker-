@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Monthly Expense Tracker</title>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3585054835261713"
+       crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.12);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.12);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --purple-accent: #8b5cf6;
+      --purple-soft: rgba(139, 92, 246, 0.14);
+      --border: #e2e8f0;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+      --overlay: rgba(15, 23, 42, 0.5);
+      --nav-bg: rgba(255, 255, 255, 0.92);
+    }
+
+    body[data-theme="emerald"] {
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-soft: #ecfdf5;
+    }
+    body[data-theme="purple"] {
+      --primary: #7c3aed;
+      --primary-hover: #6d28d9;
+      --primary-soft: #f5f3ff;
+    }
+    body[data-theme="sunset"] {
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --primary-soft: #fff7ed;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --card: #151e32;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #26334d;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      --overlay: rgba(0, 0, 0, 0.72);
+      --nav-bg: rgba(21, 30, 50, 0.92);
+    }
+    body.dark[data-theme="blue"] { --primary-soft: rgba(37, 99, 235, 0.18); }
+    body.dark[data-theme="emerald"] { --primary-soft: rgba(5, 150, 105, 0.18); }
+    body.dark[data-theme="purple"] { --primary-soft: rgba(124, 58, 237, 0.18); }
+    body.dark[data-theme="sunset"] { --primary-soft: rgba(234, 88, 12, 0.18); }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 88px 0;
+      background: var(--bg);
+      color: var(--text);
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    body.rtl { direction: rtl; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+    .icon-btn:active { transform: scale(0.93); }
+
+    /* Main Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Tab Views */
+    .view-section {
+      display: none;
+      animation: viewFade 0.2s ease-out;
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Hero */
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: #ffffff;
+      border: none;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.35);
+    }
+
+    .hero-label {
+      font-size: 0.82rem;
+      opacity: 0.88;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .hero-balance {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 10px;
+      border-radius: 14px;
+    }
+
+    .hero-stat-item {
+      text-align: center;
+    }
+
+    .hero-stat-lbl {
+      font-size: 0.72rem;
+      opacity: 0.85;
+      margin-bottom: 2px;
+    }
+
+    .hero-stat-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Inputs & Buttons */
+    .row-flex {
+      display: flex;
+      gap: 8px;
+    }
+
+    input, select, button {
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color 0.2s ease;
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    button.btn-primary:active { transform: scale(0.97); }
+
+    button.btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button.btn-secondary:active { transform: scale(0.97); }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Debt Banner & Progress */
+    .debt-highlight {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--purple-soft);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      padding: 14px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--purple-accent), var(--green));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Expense List Items */
+    .exp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .exp-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: var(--bg);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .exp-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .exp-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .exp-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .badge-fixed { background: var(--red-soft); color: var(--red); }
+    .badge-nonfixed { background: var(--amber-soft); color: var(--amber); }
+    .badge-debt { background: var(--purple-soft); color: var(--purple-accent); }
+
+    .exp-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .exp-amt {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+    .del-btn:hover { color: var(--red); }
+
+    /* Savings Box */
+    .savings-box {
+      background: var(--primary-soft);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .savings-box ul {
+      margin: 8px 0 0;
+      padding-inline-start: 18px;
+    }
+    .savings-box li { margin-bottom: 6px; }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 95;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    .nav-item {
+      flex: 1;
+      max-width: 110px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Modals (Settings + Debt Celebration Popup) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--overlay);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      backdrop-filter: blur(3px);
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-panel {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 390px;
+      padding: 20px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-header h3 { margin: 0; font-size: 1.08rem; }
+
+    .close-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      font-size: 1.15rem;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .setting-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .setting-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .setting-label { font-weight: 600; font-size: 0.92rem; }
+
+    .lang-select {
+      width: auto;
+      min-width: 165px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+    }
+
+    .theme-dots { display: flex; gap: 8px; }
+    .theme-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .theme-dot.active { border-color: var(--text); transform: scale(1.15); }
+    .dot-blue { background: #2563eb; }
+    .dot-emerald { background: #059669; }
+    .dot-purple { background: #7c3aed; }
+    .dot-sunset { background: #ea580c; }
+
+    /* Debt Celebration Popup */
+    .celebrate-card {
+      text-align: center;
+      padding: 24px 20px;
+    }
+    .celebrate-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: var(--green-soft);
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+    }
+    .celebrate-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 0 0 8px;
+      color: var(--green);
+    }
+    .celebrate-msg {
+      font-size: 0.96rem;
+      color: var(--text);
+      margin: 0 0 14px;
+      line-height: 1.5;
+    }
+    .celebrate-badge {
+      display: inline-block;
+      background: var(--purple-soft);
+      color: var(--purple-accent);
+      font-weight: 800;
+      font-size: 1.15rem;
+      padding: 8px 18px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 480px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .hero-balance { font-size: 1.75rem; }
+    }
+  </style>
+</head>
+<body data-theme="blue">
+
+  <!-- Minimal Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">₨</div>
+        <h1 id="appTitle">Monthly Expense Tracker</h1>
+      </div>
+      <button type="button" class="icon-btn" onclick="openSettings()" aria-label="Settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="view-dashboard" class="view-section active">
+      <div class="hero-card">
+        <div class="hero-label" id="lblRemaining">Remaining Balance</div>
+        <div class="hero-balance" id="remainingDisplay">0</div>
+        <div class="hero-stats">
+          <div class="hero-stat-item">
+            <div class="hero-stat-lbl" id="lblTotalSalary">Income</div>
+            <div class="hero-stat-val" id="totalSalaryDisplay">0</div>
+          </div>
+          <div class="hero-stat-item">
+            <div class="hero-stat-lbl" id="lblTotalExpense">Expenses</div>
+            <div class="hero-stat-val" id="totalExpenseDisplay">0</div>
+          </div>
+          <div class="hero-stat-item">
+            <div class="hero-stat-lbl" id="lblHeroDebt">Total Debt</div>
+            <div class="hero-stat-val" id="heroDebtDisplay">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monthly Income Quick Set -->
+      <div class="card">
+        <div class="card-title">
+          <span id="sec1Title">Monthly Income / Salary</span>
+        </div>
+        <div class="row-flex">
+          <input type="number" id="salaryInput" placeholder="Apni Monthly Income likhein (e.g. 100000)" min="0" />
+          <button type="button" class="btn-primary" id="setSalaryBtn" onclick="saveSalary()">Save</button>
+        </div>
+      </div>
+
+      <!-- Quick Add Expense -->
+      <div class="card">
+        <div class="card-title">
+          <span id="sec2Title">Add Monthly Expense</span>
+        </div>
+        <div class="form-stack">
+          <div class="grid-2">
+            <input type="text" id="expName" placeholder="Kharcha kya hai? (e.g. Bijli Bill, Debt Installment)" />
+            <input type="number" id="expAmount" placeholder="Amount (e.g. 5000)" min="1" />
+          </div>
+          <div class="grid-2">
+            <div class="row-flex">
+              <select id="expCategory"></select>
+              <button type="button" class="btn-secondary" id="addCatBtn" onclick="addCustomCategory()">+</button>
+            </div>
+            <select id="expType" onchange="onTypeChange()">
+              <option value="Fixed" id="optFixed">Fixed (Zaroori / Har mahine)</option>
+              <option value="Non-Fixed" id="optNonFixed">Non-Fixed (Kam ho sakta hai)</option>
+              <option value="Debt" id="optDebt">Debt Payment (Qarz Wapsi)</option>
+            </select>
+          </div>
+          <div id="debtHintBox" style="display:none; font-size:0.82rem; color:var(--purple-accent); background:var(--purple-soft); padding:8px 12px; border-radius:10px;">
+            <span id="debtHintText">Yeh amount aapke Total Debt mein se minus ho jayegi.</span>
+          </div>
+          <button type="button" class="btn-primary" style="width:100%;" id="addExpBtn" onclick="addExpense()">+ Add Expense</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EXPENSES HISTORY -->
+    <section id="view-expenses" class="view-section">
+      <div class="card">
+        <div class="card-title">
+          <span id="sec3Title">Monthly Expenses List</span>
+          <button type="button" class="btn-secondary" style="padding:6px 10px; font-size:0.78rem;" id="newMonthBtn" onclick="startNewMonth()">New Month</button>
+        </div>
+        <div id="expenseListContainer" class="exp-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DEBT TRACKER (Persistent across months) -->
+    <section id="view-debt" class="view-section">
+      <div class="card">
+        <div class="card-title">
+          <span id="secDebtTitle">Debt / Qarz Tracker</span>
+          <span class="badge badge-debt" id="debtPersistBadge">No Monthly Reset</span>
+        </div>
+
+        <div class="debt-highlight">
+          <div>
+            <div style="font-size:0.8rem; color:var(--muted);" id="lblDebtRemaining">Remaining Debt</div>
+            <div style="font-size:1.55rem; font-weight:800; color:var(--purple-accent);" id="debtRemainingDisplay">0</div>
+          </div>
+          <div style="text-align:end;">
+            <div style="font-size:0.78rem; color:var(--muted);" id="lblDebtPaid">Total Paid</div>
+            <div style="font-size:1.05rem; font-weight:700; color:var(--green);" id="debtPaidDisplay">0</div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-fill" id="debtProgressBar" style="width: 0%;"></div>
+        </div>
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;" id="debtProgressLabel">0% paid</div>
+
+        <div class="form-stack">
+          <label style="font-size:0.85rem; font-weight:600;" id="lblSetDebt">Total Debt Set / Add Karein</label>
+          <div class="row-flex">
+            <input type="number" id="debtInput" placeholder="Total Qarz likhein (e.g. 250000)" min="0" />
+            <button type="button" class="btn-primary" id="setDebtBtn" onclick="saveDebt()">Set Debt</button>
+          </div>
+          <div style="font-size:0.82rem; color:var(--muted); line-height:1.45;" id="debtInfoNote">
+            Debt har mahine reset nahi hota. Jab aap Dashboard par expense add karte waqt <strong>Debt Payment</strong> select karenge, to woh amount khud-ba-khud is remaining debt mein se kam ho jayegi.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SAVINGS GUIDE -->
+    <section id="view-guide" class="view-section">
+      <div class="card">
+        <div class="card-title">
+          <span id="sec4Title">Next Month Savings Guide</span>
+        </div>
+        <div class="savings-box" id="savingsAdvice"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Menu Navigation -->
+  <nav class="bottom-nav" aria-label="Main Menu">
+    <button type="button" class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+      </svg>
+      <span id="navHome">Home</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="expenses" onclick="switchTab('expenses')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="8" y1="6" x2="21" y2="6"></line>
+        <line x1="8" y1="12" x2="21" y2="12"></line>
+        <line x1="8" y1="18" x2="21" y2="18"></line>
+        <line x1="3" y1="6" x2="3.01" y2="6"></line>
+        <line x1="3" y1="12" x2="3.01" y2="12"></line>
+        <line x1="3" y1="18" x2="3.01" y2="18"></line>
+      </svg>
+      <span id="navExpenses">Expenses</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="debt" onclick="switchTab('debt')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+        <line x1="2" y1="10" x2="22" y2="10"></line>
+      </svg>
+      <span id="navDebt">Debt</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="guide" onclick="switchTab('guide')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+        <polyline points="17 6 23 6 23 12"></polyline>
+      </svg>
+      <span id="navGuide">Savings</span>
+    </button>
+  </nav>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" onclick="backdropClose(event, 'settingsModal')">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="settingsTitle">Settings</h3>
+        <button type="button" class="close-btn" onclick="closeModal('settingsModal')" aria-label="Close">✕</button>
+      </div>
+
+      <div class="setting-item">
+        <span class="setting-label" id="lblLanguage">Language</span>
+        <select id="langSelect" class="lang-select" onchange="setLanguage(this.value)">
+          <option value="roman">🇵🇰🇮🇳 Roman Urdu / Hindi</option>
+          <option value="hi">🇮🇳 हिन्दी (Hindi)</option>
+          <option value="ur">🇵🇰 اردو (Urdu)</option>
+          <option value="ar">🇸🇦 العربية (Arabic)</option>
+          <option value="en">🇬🇧 English</option>
+        </select>
+      </div>
+
+      <div class="setting-item">
+        <span class="setting-label" id="lblTheme">Color Theme</span>
+        <div class="theme-dots">
+          <button type="button" class="theme-dot dot-blue active" onclick="setTheme('blue')" aria-label="Blue"></button>
+          <button type="button" class="theme-dot dot-emerald" onclick="setTheme('emerald')" aria-label="Emerald"></button>
+          <button type="button" class="theme-dot dot-purple" onclick="setTheme('purple')" aria-label="Purple"></button>
+          <button type="button" class="theme-dot dot-sunset" onclick="setTheme('sunset')" aria-label="Sunset"></button>
+        </div>
+      </div>
+
+      <div class="setting-item">
+        <span class="setting-label" id="lblDark">Screen Mode</span>
+        <button type="button" class="btn-secondary" id="darkToggle" onclick="toggleDark()">Dark Mode</button>
+      </div>
+
+      <div class="setting-item">
+        <span class="setting-label" id="lblSound">Sound Effects</span>
+        <button type="button" class="btn-secondary" id="soundToggle" onclick="toggleSound()">ON</button>
+      </div>
+
+      <div class="setting-item">
+        <span class="setting-label" id="lblNewMonthSetting">Monthly Cycle</span>
+        <button type="button" class="btn-secondary" id="newMonthSettingBtn" onclick="startNewMonth()">Reset Month</button>
+      </div>
+
+      <div class="setting-item">
+        <span class="setting-label" id="lblData">All App Data</span>
+        <button type="button" class="btn-secondary" id="resetBtn" style="color: var(--red);" onclick="resetAll()">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Good Job Debt Remaining Celebration Popup -->
+  <div class="modal-backdrop" id="debtPopupModal" onclick="backdropClose(event, 'debtPopupModal')">
+    <div class="modal-panel celebrate-card">
+      <div class="celebrate-icon">🎉</div>
+      <h3 class="celebrate-title" id="debtPopupTitle">Good Job!</h3>
+      <p class="celebrate-msg" id="debtPopupMsg">Zabardast! Aapne debt payment kar di hai. Ab sirf itna debt baqi hai:</p>
+      <div class="celebrate-badge" id="debtPopupRemaining">0</div>
+      <button type="button" class="btn-primary" style="width:100%;" id="debtPopupOkBtn" onclick="closeModal('debtPopupModal')">Shukriya / OK</button>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_CATEGORIES = ["Rent / Bills", "Groceries", "Transport", "Food & Dining", "Debt / Loan", "Shopping", "Other"];
+
+    const I18N = {
+      roman: {
+        rtl: false,
+        appTitle: "Expense Tracker",
+        navHome: "Home",
+        navExpenses: "Expenses",
+        navDebt: "Debt",
+        navGuide: "Savings",
+        settingsTitle: "Settings",
+        lblLanguage: "Zuban (Language)",
+        lblTheme: "Color Theme",
+        lblDark: "Screen Mode",
+        lblSound: "Sound Effects",
+        lblNewMonthSetting: "Naya Mahina",
+        newMonthSettingBtn: "Month Reset (Keep Debt)",
+        lblData: "Complete Reset",
+        darkMode: "Dark Mode",
+        lightMode: "Light Mode",
+        soundOn: "ON",
+        soundOff: "OFF",
+        sec1Title: "Monthly Income / Salary",
+        salaryPlaceholder: "Apni Monthly Income likhein (e.g. 100000)",
+        setSalaryBtn: "Save",
+        lblTotalSalary: "Income",
+        lblTotalExpense: "Expenses",
+        lblHeroDebt: "Debt",
+        lblRemaining: "Remaining Balance",
+        sec2Title: "Add Monthly Expense",
+        expNamePlaceholder: "Kharcha kya hai? (e.g. Bijli Bill, Debt)",
+        expAmountPlaceholder: "Amount (e.g. 5000)",
+        addCatBtn: "+ Cat",
+        optFixed: "Fixed (Zaroori / Har mahine)",
+        optNonFixed: "Non-Fixed (Kam ho sakta hai)",
+        optDebt: "Debt Payment (Qarz Wapsi)",
+        badgeFixed: "Fixed",
+        badgeNonFixed: "Non-Fixed",
+        badgeDebt: "Debt Paid",
+        debtHintText: "Yeh amount aapke Remaining Debt mein se minus ho jayegi.",
+        addExpBtn: "+ Add Expense",
+        sec3Title: "Monthly Expenses List",
+        newMonthBtn: "New Month",
+        resetBtn: "Reset All",
+        emptyList: "Abhi koi kharcha add nahi kiya gaya.",
+        secDebtTitle: "Debt / Qarz Tracker",
+        debtPersistBadge: "No Monthly Reset",
+        lblDebtRemaining: "Remaining Debt",
+        lblDebtPaid: "Total Paid",
+        lblSetDebt: "Total Debt Set Karein",
+        debtPlaceholder: "Total Qarz likhein (e.g. 250000)",
+        setDebtBtn: "Set Debt",
+        debtInfoNote: "Debt har mahine reset nahi hota. Jab aap Home par expense add karte waqt <strong>Debt Payment</strong> select karenge, to woh amount khud-ba-khud is remaining debt mein se kam ho jayegi.",
+        debtPaidPct: (pct) => `${pct}% qarz ada ho chuka hai`,
+        debtPopupTitle: "Good Job! 👏",
+        debtPopupMsg: (paid) => `Zabardast! Aapne <strong>${paid}</strong> debt ada kar diya hai. Ab just itna debt remaining hai:`,
+        debtPopupDoneMsg: "Mubarak ho! Aapne apna poora debt khatam kar diya hai!",
+        debtPopupOkBtn: "Continue",
+        sec4Title: "Next Month Savings Guide",
+        adviceEmpty: "Apni income aur kharche add karein—yahan khud hisab aa jayega ke agle mahine kitni savings ho sakti hai.",
+        alertValidSalary: "Please valid income amount likhein.",
+        alertValidDebt: "Please valid debt amount likhein.",
+        promptNewCat: "Nayi Category ka naam likhein (e.g. Gym, Medical):",
+        alertValidExp: "Kharchay ka naam aur sahi amount likhein.",
+        confirmNewMonth: "Kya aap naya mahina shuru karna chahte hain? Is mahine ke expenses reset ho jayenge lekin aapka Debt mehfooz rahega.",
+        confirmReset: "Kya aap sara data (Income, Expenses aur Debt) clear karna chahte hain?",
+        fixedLabel: "Fixed Kharche",
+        nonFixedLabel: "Non-Fixed Kharche",
+        debtPaidLabel: "Debt Payment",
+        tip20: (amt) => `Agar aap apne <strong>Non-Fixed</strong> kharchon mein sirf <strong>20%</strong> kami karein, to agle mahine <strong>${amt}</strong> extra bacha sakte hain.`,
+        tip30: (amt) => `Agar <strong>30%</strong> control karein, to agle mahine <strong>${amt}</strong> extra bachat hogi.`,
+        tipTopCat: (cat, val) => `Sab se zyada Non-Fixed kharcha <strong>${cat}</strong> (${val}) par hai. Isay kam karne se foran bachat hogi.`,
+        tipOnlyFixed: "Aapke tamam regular kharche abhi <strong>Fixed</strong> hain. Agle mahine bachat ke liye Fixed bills ya subscriptions ka jaiza lein.",
+        tipRate: (pct) => `Abhi ki bachat income ka <strong>${pct}%</strong> hai (20% ya zyada behtar samjhi jati hai).`
+      },
+      hi: {
+        rtl: false,
+        appTitle: "खर्च ट्रैकर",
+        navHome: "होम",
+        navExpenses: "खर्च",
+        navDebt: "कर्ज़",
+        navGuide: "बचत",
+        settingsTitle: "सेटिंग्स",
+        lblLanguage: "भाषा (Language)",
+        lblTheme: "रंग थीम",
+        lblDark: "स्क्रीन मोड",
+        lblSound: "साउंड इफेक्ट्स",
+        lblNewMonthSetting: "नया महीना",
+        newMonthSettingBtn: "महीना रीसेट (कर्ज़ सुरक्षित)",
+        lblData: "पूरा डेटा रीसेट",
+        darkMode: "डार्क मोड",
+        lightMode: "लाइट मोड",
+        soundOn: "चालू",
+        soundOff: "बंद",
+        sec1Title: "मासिक आय / सैलरी",
+        salaryPlaceholder: "अपनी मासिक आय लिखें (जैसे 100000)",
+        setSalaryBtn: "सेव करें",
+        lblTotalSalary: "आय",
+        lblTotalExpense: "खर्च",
+        lblHeroDebt: "कर्ज़",
+        lblRemaining: "बचा हुआ बैलेंस",
+        sec2Title: "नया खर्च जोड़ें",
+        expNamePlaceholder: "खर्च का नाम (जैसे बिजली बिल, कर्ज़)",
+        expAmountPlaceholder: "राशि (जैसे 5000)",
+        addCatBtn: "+ श्रेणी",
+        optFixed: "Fixed (ज़रूरी / हर महीने)",
+        optNonFixed: "Non-Fixed (कम हो सकता है)",
+        optDebt: "Debt Payment (कर्ज़ वापसी)",
+        badgeFixed: "Fixed",
+        badgeNonFixed: "Non-Fixed",
+        badgeDebt: "Debt Paid",
+        debtHintText: "यह राशि आपके बचे हुए कर्ज़ (Debt) में से घट जाएगी।",
+        addExpBtn: "+ खर्च जोड़ें",
+        sec3Title: "मासिक खर्चों की सूची",
+        newMonthBtn: "नया महीना",
+        resetBtn: "सब रीसेट करें",
+        emptyList: "अभी कोई खर्च नहीं जोड़ा गया है।",
+        secDebtTitle: "कर्ज़ (Debt) ट्रैकर",
+        debtPersistBadge: "हर महीने रीसेट नहीं होगा",
+        lblDebtRemaining: "बचा हुआ कर्ज़",
+        lblDebtPaid: "कुल भुगतान",
+        lblSetDebt: "कुल कर्ज़ सेट करें",
+        debtPlaceholder: "कुल कर्ज़ लिखें (जैसे 250000)",
+        setDebtBtn: "कर्ज़ सेट करें",
+        debtInfoNote: "कर्ज़ हर महीने रीसेट नहीं होता। जब आप होम पर खर्च जोड़ते समय <strong>Debt Payment</strong> चुनेंगे, तो वह राशि अपने आप बचे हुए कर्ज़ से कम हो जाएगी।",
+        debtPaidPct: (pct) => `${pct}% कर्ज़ चुकाया जा चुका है`,
+        debtPopupTitle: "बहुत बढ़िया! 👏",
+        debtPopupMsg: (paid) => `शानदार! आपने <strong>${paid}</strong> कर्ज़ चुका दिया है। अब सिर्फ़ इतना कर्ज़ बाकी है:`,
+        debtPopupDoneMsg: "बधाई हो! आपने अपना पूरा कर्ज़ चुका दिया है!",
+        debtPopupOkBtn: "ठीक है",
+        sec4Title: "अगले महीने बचत गाइड",
+        adviceEmpty: "अपनी आय और खर्च जोड़ें—यहाँ अपने आप हिसाब आ जाएगा कि अगले महीने कितनी बचत हो सकती है।",
+        alertValidSalary: "कृपया सही आय राशि लिखें।",
+        alertValidDebt: "कृपया सही कर्ज़ राशि लिखें।",
+        promptNewCat: "नई श्रेणी का नाम लिखें (जैसे जिम, मेडिकल):",
+        alertValidExp: "खर्च का नाम और सही राशि लिखें।",
+        confirmNewMonth: "क्या आप नया महीना शुरू करना चाहते हैं? इस महीने के खर्च साफ़ हो जाएंगे लेकिन आपका कर्ज़ सुरक्षित रहेगा।",
+        confirmReset: "क्या आप सारा डेटा (आय, खर्च और कर्ज़) साफ़ करना चाहते हैं?",
+        fixedLabel: "Fixed खर्च",
+        nonFixedLabel: "Non-Fixed खर्च",
+        debtPaidLabel: "Debt भुगतान",
+        tip20: (amt) => `यदि आप अपने <strong>Non-Fixed</strong> खर्चों में सिर्फ़ <strong>20%</strong> कमी करें, तो अगले महीने <strong>${amt}</strong> अतिरिक्त बचा सकते हैं।`,
+        tip30: (amt) => `यदि <strong>30%</strong> नियंत्रण करें, तो अगले महीने <strong>${amt}</strong> अतिरिक्त बचत होगी।`,
+        tipTopCat: (cat, val) => `सबसे ज़्यादा Non-Fixed खर्च <strong>${cat}</strong> (${val}) पर है। इसे कम करने से तुरंत बचत होगी।`,
+        tipOnlyFixed: "आपके सभी सामान्य खर्च अभी <strong>Fixed</strong> हैं। अगले महीने बचत के लिए Fixed बिल या सब्सक्रिप्शन की समीक्षा करें।",
+        tipRate: (pct) => `अभी की बचत आय का <strong>${pct}%</strong> है (20% या अधिक बेहतर मानी जाती है)।`
+      },
+      ur: {
+        rtl: true,
+        appTitle: "اخراجات ٹریکر",
+        navHome: "ہوم",
+        navExpenses: "اخراجات",
+        navDebt: "قرض",
+        navGuide: "بچت",
+        settingsTitle: "سیٹنگز",
+        lblLanguage: "زبان (Language)",
+        lblTheme: "رنگ تھیم",
+        lblDark: "اسکرین موڈ",
+        lblSound: "آواز",
+        lblNewMonthSetting: "نیا مہینہ",
+        newMonthSettingBtn: "مہینہ ری سیٹ (قرض محفوظ)",
+        lblData: "مکمل ڈیٹا ری سیٹ",
+        darkMode: "ڈارک موڈ",
+        lightMode: "لائٹ موڈ",
+        soundOn: "آن",
+        soundOff: "آف",
+        sec1Title: "ماہانہ آمدنی / تنخواہ",
+        salaryPlaceholder: "اپنی ماہانہ آمدنی لکھیں (مثلاً 100000)",
+        setSalaryBtn: "محفوظ کریں",
+        lblTotalSalary: "آمدنی",
+        lblTotalExpense: "اخراجات",
+        lblHeroDebt: "قرض",
+        lblRemaining: "بقیہ بیلنس",
+        sec2Title: "نیا خرچہ شامل کریں",
+        expNamePlaceholder: "خرچہ کیا ہے؟ (مثلاً بجلی بل، قرض)",
+        expAmountPlaceholder: "رقم (مثلاً 5000)",
+        addCatBtn: "+ کیٹیگری",
+        optFixed: "Fixed (ضروری / ہر ماہ)",
+        optNonFixed: "Non-Fixed (کم ہو سکتا ہے)",
+        optDebt: "Debt Payment (قرض واپسی)",
+        badgeFixed: "Fixed",
+        badgeNonFixed: "Non-Fixed",
+        badgeDebt: "Debt Paid",
+        debtHintText: "یہ رقم آپ کے بقیہ قرض (Debt) میں سے کم ہو جائے گی۔",
+        addExpBtn: "+ خرچہ شامل کریں",
+        sec3Title: "ماہانہ اخراجات کی فہرست",
+        newMonthBtn: "نیا مہینہ",
+        resetBtn: "سب ری سیٹ کریں",
+        emptyList: "ابھی کوئی خرچہ شامل نہیں کیا گیا۔",
+        secDebtTitle: "قرض (Debt) ٹریکر",
+        debtPersistBadge: "ہر ماہ ری سیٹ نہیں ہوگا",
+        lblDebtRemaining: "بقیہ قرض",
+        lblDebtPaid: "کل ادائیگی",
+        lblSetDebt: "کل قرض سیٹ کریں",
+        debtPlaceholder: "کل قرض لکھیں (مثلاً 250000)",
+        setDebtBtn: "قرض سیٹ کریں",
+        debtInfoNote: "قرض ہر ماہ ری سیٹ نہیں ہوتا۔ جب آپ ہوم پر خرچہ شامل کرتے وقت <strong>Debt Payment</strong> منتخب کریں گے، تو وہ رقم خود بخود بقیہ قرض میں سے کم ہو جائے گی۔",
+        debtPaidPct: (pct) => `${pct}% قرض ادا ہو چکا ہے`,
+        debtPopupTitle: "شاباش! 👏",
+        debtPopupMsg: (paid) => `بہترین! آپ نے <strong>${paid}</strong> قرض ادا کر دیا ہے۔ اب صرف اتنا قرض باقی ہے:`,
+        debtPopupDoneMsg: "مبارک ہو! آپ نے اپنا پورا قرض ادا کر دیا ہے!",
+        debtPopupOkBtn: "ٹھیک ہے",
+        sec4Title: "اگلے ماہ بچت گائیڈ",
+        adviceEmpty: "اپنی آمدنی اور اخراجات شامل کریں—یہاں خود حساب آ جائے گا کہ اگلے ماہ کتنی بچت ہو سکتی ہے۔",
+        alertValidSalary: "براہ کرم درست آمدنی لکھیں۔",
+        alertValidDebt: "براہ کرم درست قرض کی رقم لکھیں۔",
+        promptNewCat: "نئی کیٹیگری کا نام لکھیں (مثلاً جم، میڈیکل):",
+        alertValidExp: "خرچے کا نام اور درست رقم لکھیں۔",
+        confirmNewMonth: "کیا آپ نیا مہینہ شروع کرنا چاہتے ہیں؟ اس ماہ کے اخراجات صاف ہو جائیں گے لیکن آپ کا قرض محفوظ رہے گا۔",
+        confirmReset: "کیا آپ تمام ڈیٹا (آمدنی، اخراجات اور قرض) صاف کرنا چاہتے ہیں؟",
+        fixedLabel: "Fixed اخراجات",
+        nonFixedLabel: "Non-Fixed اخراجات",
+        debtPaidLabel: "قرض ادائیگی",
+        tip20: (amt) => `اگر آپ اپنے <strong>Non-Fixed</strong> اخراجات میں صرف <strong>20%</strong> کمی کریں، تو اگلے ماہ <strong>${amt}</strong> اضافی بچا سکتے ہیں۔`,
+        tip30: (amt) => `اگر <strong>30%</strong> کنٹرول کریں، تو اگلے ماہ <strong>${amt}</strong> اضافی بچت ہوگی۔`,
+        tipTopCat: (cat, val) => `سب سے زیادہ Non-Fixed خرچہ <strong>${cat}</strong> (${val}) پر ہے۔ اسے کم کرنے سے فوری بچت ہوگی۔`,
+        tipOnlyFixed: "آپ کے تمام عام اخراجات ابھی <strong>Fixed</strong> ہیں۔ اگلے ماہ بچت کے لیے مستقل بلوں کا جائزہ لیں۔",
+        tipRate: (pct) => `ابھی کی بچت آمدنی کا <strong>${pct}%</strong> ہے (20% یا زیادہ بہتر سمجھی جاتی ہے)۔`
+      },
+      ar: {
+        rtl: true,
+        appTitle: "متتبع المصاريف",
+        navHome: "الرئيسية",
+        navExpenses: "المصاريف",
+        navDebt: "الديون",
+        navGuide: "التوفير",
+        settingsTitle: "الإعدادات",
+        lblLanguage: "اللغة",
+        lblTheme: "لون المظهر",
+        lblDark: "وضع الشاشة",
+        lblSound: "الأصوات",
+        lblNewMonthSetting: "شهر جديد",
+        newMonthSettingBtn: "تصفير الشهر (حفظ الدين)",
+        lblData: "مسح جميع البيانات",
+        darkMode: "الوضع الداكن",
+        lightMode: "الوضع الفاتح",
+        soundOn: "مفعّل",
+        soundOff: "مكتوم",
+        sec1Title: "الدخل الشهري / الراتب",
+        salaryPlaceholder: "أدخل الدخل الشهري (مثال: 100000)",
+        setSalaryBtn: "حفظ",
+        lblTotalSalary: "الدخل",
+        lblTotalExpense: "المصاريف",
+        lblHeroDebt: "الديون",
+        lblRemaining: "الرصيد المتبقي",
+        sec2Title: "إضافة مصروف شهري",
+        expNamePlaceholder: "اسم المصروف (مثال: كهرباء، سداد دين)",
+        expAmountPlaceholder: "المبلغ (مثال: 5000)",
+        addCatBtn: "+ فئة",
+        optFixed: "ثابت (ضروري / شهري)",
+        optNonFixed: "غير ثابت (يمكن تقليله)",
+        optDebt: "سداد دين (Debt Payment)",
+        badgeFixed: "ثابت",
+        badgeNonFixed: "غير ثابت",
+        badgeDebt: "سداد دين",
+        debtHintText: "سيتم خصم هذا المبلغ تلقائياً من إجمالي الديون المتبقية.",
+        addExpBtn: "+ إضافة المصروف",
+        sec3Title: "قائمة المصاريف الشهرية",
+        newMonthBtn: "شهر جديد",
+        resetBtn: "إعادة ضبط الكل",
+        emptyList: "لم تتم إضافة أي مصاريف بعد.",
+        secDebtTitle: "متتبع الديون (Debt)",
+        debtPersistBadge: "لا يُصفّر شهرياً",
+        lblDebtRemaining: "الدين المتبقي",
+        lblDebtPaid: "إجمالي المدفوع",
+        lblSetDebt: "تحديد إجمالي الدين",
+        debtPlaceholder: "أدخل إجمالي الدين (مثال: 250000)",
+        setDebtBtn: "حفظ الدين",
+        debtInfoNote: "لا يتم تصفير الدين كل شهر. عند اختيار <strong>سداد دين</strong> أثناء إضافة مصروف في الرئيسية، يتم خصم المبلغ تلقائياً من الدين المتبقي.",
+        debtPaidPct: (pct) => `تم سداد ${pct}% من الدين`,
+        debtPopupTitle: "عمل رائع! 👏",
+        debtPopupMsg: (paid) => `ممتاز! لقد سددت <strong>${paid}</strong> من ديونك. المتبقي الآن فقط:`,
+        debtPopupDoneMsg: "تهانينا! لقد سددت جميع ديونك بالكامل!",
+        debtPopupOkBtn: "حسناً",
+        sec4Title: "دليل التوفير للشهر القادم",
+        adviceEmpty: "أضف دخلك ومصاريفك وسيظهر هنا تلقائياً مقدار التوفير المتوقع للشهر القادم.",
+        alertValidSalary: "يرجى إدخال مبلغ دخل صحيح.",
+        alertValidDebt: "يرجى إدخال مبلغ دين صحيح.",
+        promptNewCat: "أدخل اسم الفئة الجديدة (مثال: نادي، صحة):",
+        alertValidExp: "يرجى إدخال اسم المصروف ومبلغ صحيح.",
+        confirmNewMonth: "هل تريد بدء شهر جديد؟ سيتم مسح مصاريف هذا الشهر مع الاحتفاظ برصيد الديون.",
+        confirmReset: "هل تريد مسح جميع البيانات (الدخل والمصاريف والديون)؟",
+        fixedLabel: "المصاريف الثابتة",
+        nonFixedLabel: "المصاريف غير الثابتة",
+        debtPaidLabel: "سداد الديون",
+        tip20: (amt) => `إذا خفّضت مصاريفك <strong>غير الثابتة</strong> بنسبة <strong>20%</strong> فقط، يمكنك توفير <strong>${amt}</strong> إضافية الشهر القادم.`,
+        tip30: (amt) => `إذا خفّضتها بنسبة <strong>30%</strong>، فستوفّر <strong>${amt}</strong> إضافية الشهر القادم.`,
+        tipTopCat: (cat, val) => `أعلى مصروف غير ثابت هو في فئة <strong>${cat}</strong> (${val}). تقليله سيزيد توفيرك فوراً.`,
+        tipOnlyFixed: "جميع مصاريفك العادية الحالية <strong>ثابتة</strong>. راجع الفواتير والاشتراكات الثابتة لزيادة التوفير الشهر القادم.",
+        tipRate: (pct) => `نسبة التوفير الحالية هي <strong>${pct}%</strong> من الدخل (يُفضّل 20% أو أكثر).`
+      },
+      en: {
+        rtl: false,
+        appTitle: "Expense Tracker",
+        navHome: "Home",
+        navExpenses: "Expenses",
+        navDebt: "Debt",
+        navGuide: "Savings",
+        settingsTitle: "Settings",
+        lblLanguage: "Language",
+        lblTheme: "Color Theme",
+        lblDark: "Screen Mode",
+        lblSound: "Sound Effects",
+        lblNewMonthSetting: "Monthly Cycle",
+        newMonthSettingBtn: "New Month (Keep Debt)",
+        lblData: "Complete Reset",
+        darkMode: "Dark Mode",
+        lightMode: "Light Mode",
+        soundOn: "ON",
+        soundOff: "OFF",
+        sec1Title: "Monthly Income / Salary",
+        salaryPlaceholder: "Enter monthly income (e.g. 100000)",
+        setSalaryBtn: "Save",
+        lblTotalSalary: "Income",
+        lblTotalExpense: "Expenses",
+        lblHeroDebt: "Debt",
+        lblRemaining: "Remaining Balance",
+        sec2Title: "Add Monthly Expense",
+        expNamePlaceholder: "Expense name (e.g. Electric Bill, Debt)",
+        expAmountPlaceholder: "Amount (e.g. 5000)",
+        addCatBtn: "+ Cat",
+        optFixed: "Fixed (Essential / Monthly)",
+        optNonFixed: "Non-Fixed (Flexible / Reducible)",
+        optDebt: "Debt Payment (Subtract from Debt)",
+        badgeFixed: "Fixed",
+        badgeNonFixed: "Non-Fixed",
+        badgeDebt: "Debt Paid",
+        debtHintText: "This amount will be subtracted from your Remaining Debt.",
+        addExpBtn: "+ Add Expense",
+        sec3Title: "Monthly Expenses List",
+        newMonthBtn: "New Month",
+        resetBtn: "Reset All",
+        emptyList: "No expenses added yet.",
+        secDebtTitle: "Debt Tracker",
+        debtPersistBadge: "No Monthly Reset",
+        lblDebtRemaining: "Remaining Debt",
+        lblDebtPaid: "Total Paid",
+        lblSetDebt: "Set Total Debt",
+        debtPlaceholder: "Enter total debt (e.g. 250000)",
+        setDebtBtn: "Set Debt",
+        debtInfoNote: "Debt does not reset every month. Whenever you select <strong>Debt Payment</strong> while adding an expense on Home, that amount automatically subtracts from your remaining debt.",
+        debtPaidPct: (pct) => `${pct}% of total debt paid off`,
+        debtPopupTitle: "Good Job! 👏",
+        debtPopupMsg: (paid) => `Awesome! You paid <strong>${paid}</strong> toward your debt. Remaining debt is now just:`,
+        debtPopupDoneMsg: "Congratulations! You have completely paid off your debt!",
+        debtPopupOkBtn: "Continue",
+        sec4Title: "Next Month Savings Guide",
+        adviceEmpty: "Add your income and expenses—your next month savings potential will appear here automatically.",
+        alertValidSalary: "Please enter a valid income amount.",
+        alertValidDebt: "Please enter a valid debt amount.",
+        promptNewCat: "Enter new category name (e.g. Gym, Medical):",
+        alertValidExp: "Please enter an expense name and valid amount.",
+        confirmNewMonth: "Start a new month? Current monthly expenses will clear, while your Debt balance stays saved.",
+        confirmReset: "Are you sure you want to clear all data (Income, Expenses, and Debt)?",
+        fixedLabel: "Fixed Expenses",
+        nonFixedLabel: "Non-Fixed Expenses",
+        debtPaidLabel: "Debt Payments",
+        tip20: (amt) => `If you reduce your <strong>Non-Fixed</strong> expenses by just <strong>20%</strong>, you can save an extra <strong>${amt}</strong> next month.`,
+        tip30: (amt) => `If you cut them by <strong>30%</strong>, you will save an extra <strong>${amt}</strong> next month.`,
+        tipTopCat: (cat, val) => `Your highest Non-Fixed spending is in <strong>${cat}</strong> (${val}). Trimming this category gives the fastest savings.`,
+        tipOnlyFixed: "All your regular expenses are currently <strong>Fixed</strong>. Review fixed bills or subscriptions to unlock savings next month.",
+        tipRate: (pct) => `Your current savings rate is <strong>${pct}%</strong> of your income (20% or higher is recommended).`
+      }
+    };
+
+    let state = JSON.parse(localStorage.getItem("monthlyExpenseAppV3")) || {
+      salary: 0,
+      debtTotal: 0,
+      debtRemaining: 0,
+      categories: [...DEFAULT_CATEGORIES],
+      expenses: [],
+      theme: "blue",
+      dark: false,
+      sound: true,
+      lang: "roman",
+      activeTab: "dashboard"
+    };
+
+    // Migrate old v2 data seamlessly if present
+    if (!localStorage.getItem("monthlyExpenseAppV3") && localStorage.getItem("monthlyExpenseAppV2")) {
+      try {
+        const old = JSON.parse(localStorage.getItem("monthlyExpenseAppV2"));
+        state.salary = old.salary || 0;
+        state.categories = old.categories || [...DEFAULT_CATEGORIES];
+        state.expenses = old.expenses || [];
+        state.theme = old.theme || "blue";
+        state.dark = !!old.dark;
+        state.sound = old.sound !== undefined ? old.sound : true;
+        state.lang = old.lang || "roman";
+      } catch (e) {}
+    }
+
+    if (!state.lang || !I18N[state.lang]) state.lang = "roman";
+    if (typeof state.debtTotal !== "number") state.debtTotal = 0;
+    if (typeof state.debtRemaining !== "number") state.debtRemaining = 0;
+
+    function t() {
+      return I18N[state.lang] || I18N.roman;
+    }
+
+    let audioCtx = null;
+    function playTone(type) {
+      if (!state.sound) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "celebrate") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.09);
+          osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.18);
+          osc.frequency.setValueAtTime(1046.5, audioCtx.currentTime + 0.27);
+          gain.gain.setValueAtTime(0.09, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.42);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.42);
+          return;
+        } else if (type === "add") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(783.99, audioCtx.currentTime + 0.12);
+        } else if (type === "delete") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(360, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(190, audioCtx.currentTime + 0.14);
+        } else {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(659.25, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.09);
+        }
+
+        gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.15);
+      } catch (e) {}
+    }
+
+    function saveState() {
+      localStorage.setItem("monthlyExpenseAppV3", JSON.stringify(state));
+      render();
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      playTone("click");
+      document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
+      const target = document.getElementById("view-" + tabName);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
+      });
+      localStorage.setItem("monthlyExpenseAppV3", JSON.stringify(state));
+    }
+
+    function openSettings() {
+      playTone("click");
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      playTone("click");
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function backdropClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      playTone("click");
+      saveState();
+    }
+
+    function setTheme(theme) {
+      state.theme = theme;
+      playTone("click");
+      saveState();
+    }
+
+    function toggleDark() {
+      state.dark = !state.dark;
+      playTone("click");
+      saveState();
+    }
+
+    function toggleSound() {
+      state.sound = !state.sound;
+      if (state.sound) playTone("click");
+      saveState();
+    }
+
+    function onTypeChange() {
+      const type = document.getElementById("expType").value;
+      document.getElementById("debtHintBox").style.display = type === "Debt" ? "block" : "none";
+      if (type === "Debt" && state.categories.includes("Debt / Loan")) {
+        document.getElementById("expCategory").value = "Debt / Loan";
+      }
+    }
+
+    function formatNum(num) {
+      return Number(num || 0).toLocaleString();
+    }
+
+    function saveSalary() {
+      const val = parseFloat(document.getElementById("salaryInput").value);
+      if (isNaN(val) || val < 0) {
+        alert(t().alertValidSalary);
+        return;
+      }
+      state.salary = val;
+      playTone("add");
+      saveState();
+    }
+
+    function saveDebt() {
+      const val = parseFloat(document.getElementById("debtInput").value);
+      if (isNaN(val) || val < 0) {
+        alert(t().alertValidDebt);
+        return;
+      }
+      state.debtTotal = val;
+      state.debtRemaining = val;
+      playTone("add");
+      saveState();
+    }
+
+    function addCustomCategory() {
+      const newCat = prompt(t().promptNewCat);
+      if (!newCat) return;
+      const trimmed = newCat.trim();
+      if (trimmed && !state.categories.includes(trimmed)) {
+        state.categories.push(trimmed);
+        playTone("add");
+        saveState();
+        document.getElementById("expCategory").value = trimmed;
+      }
+    }
+
+    function showDebtCelebration(paidAmount, remainingDebt) {
+      const tr = t();
+      document.getElementById("debtPopupTitle").textContent = tr.debtPopupTitle;
+      document.getElementById("debtPopupMsg").innerHTML = remainingDebt === 0
+        ? tr.debtPopupDoneMsg
+        : tr.debtPopupMsg(formatNum(paidAmount));
+      document.getElementById("debtPopupRemaining").textContent = formatNum(remainingDebt);
+      document.getElementById("debtPopupOkBtn").textContent = tr.debtPopupOkBtn;
+      document.getElementById("debtPopupModal").classList.add("open");
+      playTone("celebrate");
+    }
+
+    function addExpense() {
+      const name = document.getElementById("expName").value.trim();
+      const amount = parseFloat(document.getElementById("expAmount").value);
+      const category = document.getElementById("expCategory").value;
+      const type = document.getElementById("expType").value;
+
+      if (!name || isNaN(amount) || amount <= 0) {
+        alert(t().alertValidExp);
+        return;
+      }
+
+      let debtDeducted = 0;
+      if (type === "Debt") {
+        debtDeducted = Math.min(state.debtRemaining, amount);
+        state.debtRemaining = Math.max(0, state.debtRemaining - amount);
+      }
+
+      state.expenses.unshift({
+        id: Date.now(),
+        name,
+        amount,
+        category,
+        type,
+        debtDeducted
+      });
+
+      document.getElementById("expName").value = "";
+      document.getElementById("expAmount").value = "";
+      saveState();
+
+      if (type === "Debt") {
+        showDebtCelebration(amount, state.debtRemaining);
+      } else {
+        playTone("add");
+      }
+    }
+
+    function deleteExpense(id) {
+      const target = state.expenses.find(e => e.id === id);
+      if (target && target.type === "Debt") {
+        const restoreAmt = typeof target.debtDeducted === "number" ? target.debtDeducted : target.amount;
+        state.debtRemaining = Math.min(
+          state.debtTotal > 0 ? state.debtTotal : Infinity,
+          state.debtRemaining + restoreAmt
+        );
+      }
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      playTone("delete");
+      saveState();
+    }
+
+    function startNewMonth() {
+      if (confirm(t().confirmNewMonth)) {
+        state.expenses = [];
+        playTone("delete");
+        closeModal("settingsModal");
+        saveState();
+      }
+    }
+
+    function resetAll() {
+      if (confirm(t().confirmReset)) {
+        const keepPrefs = {
+          theme: state.theme,
+          dark: state.dark,
+          sound: state.sound,
+          lang: state.lang,
+          activeTab: "dashboard"
+        };
+        state = {
+          salary: 0,
+          debtTotal: 0,
+          debtRemaining: 0,
+          categories: [...DEFAULT_CATEGORIES],
+          expenses: [],
+          ...keepPrefs
+        };
+        document.getElementById("salaryInput").value = "";
+        document.getElementById("debtInput").value = "";
+        playTone("delete");
+        closeModal("settingsModal");
+        saveState();
+      }
+    }
+
+    function applyAppearance() {
+      const tr = t();
+      document.body.classList.toggle("rtl", !!tr.rtl);
+      document.documentElement.setAttribute("dir", tr.rtl ? "rtl" : "ltr");
+      document.getElementById("langSelect").value = state.lang;
+
+      document.body.setAttribute("data-theme", state.theme || "blue");
+      document.body.classList.toggle("dark", !!state.dark);
+      document.getElementById("darkToggle").textContent = state.dark ? tr.lightMode : tr.darkMode;
+      document.getElementById("soundToggle").textContent = state.sound ? tr.soundOn : tr.soundOff;
+      document.querySelectorAll(".theme-dot").forEach(dot => {
+        dot.classList.toggle("active", dot.classList.contains("dot-" + state.theme));
+      });
+
+      document.getElementById("appTitle").textContent = tr.appTitle;
+      document.getElementById("navHome").textContent = tr.navHome;
+      document.getElementById("navExpenses").textContent = tr.navExpenses;
+      document.getElementById("navDebt").textContent = tr.navDebt;
+      document.getElementById("navGuide").textContent = tr.navGuide;
+
+      document.getElementById("settingsTitle").textContent = tr.settingsTitle;
+      document.getElementById("lblLanguage").textContent = tr.lblLanguage;
+      document.getElementById("lblTheme").textContent = tr.lblTheme;
+      document.getElementById("lblDark").textContent = tr.lblDark;
+      document.getElementById("lblSound").textContent = tr.lblSound;
+      document.getElementById("lblNewMonthSetting").textContent = tr.lblNewMonthSetting;
+      document.getElementById("newMonthSettingBtn").textContent = tr.newMonthSettingBtn;
+      document.getElementById("lblData").textContent = tr.lblData;
+      document.getElementById("resetBtn").textContent = tr.resetBtn;
+
+      document.getElementById("sec1Title").textContent = tr.sec1Title;
+      document.getElementById("salaryInput").placeholder = tr.salaryPlaceholder;
+      document.getElementById("setSalaryBtn").textContent = tr.setSalaryBtn;
+      document.getElementById("lblTotalSalary").textContent = tr.lblTotalSalary;
+      document.getElementById("lblTotalExpense").textContent = tr.lblTotalExpense;
+      document.getElementById("lblHeroDebt").textContent = tr.lblHeroDebt;
+      document.getElementById("lblRemaining").textContent = tr.lblRemaining;
+
+      document.getElementById("sec2Title").textContent = tr.sec2Title;
+      document.getElementById("expName").placeholder = tr.expNamePlaceholder;
+      document.getElementById("expAmount").placeholder = tr.expAmountPlaceholder;
+      document.getElementById("addCatBtn").textContent = tr.addCatBtn;
+      document.getElementById("optFixed").textContent = tr.optFixed;
+      document.getElementById("optNonFixed").textContent = tr.optNonFixed;
+      document.getElementById("optDebt").textContent = tr.optDebt;
+      document.getElementById("debtHintText").textContent = tr.debtHintText;
+      document.getElementById("addExpBtn").textContent = tr.addExpBtn;
+
+      document.getElementById("sec3Title").textContent = tr.sec3Title;
+      document.getElementById("newMonthBtn").textContent = tr.newMonthBtn;
+
+      document.getElementById("secDebtTitle").textContent = tr.secDebtTitle;
+      document.getElementById("debtPersistBadge").textContent = tr.debtPersistBadge;
+      document.getElementById("lblDebtRemaining").textContent = tr.lblDebtRemaining;
+      document.getElementById("lblDebtPaid").textContent = tr.lblDebtPaid;
+      document.getElementById("lblSetDebt").textContent = tr.lblSetDebt;
+      document.getElementById("debtInput").placeholder = tr.debtPlaceholder;
+      document.getElementById("setDebtBtn").textContent = tr.setDebtBtn;
+      document.getElementById("debtInfoNote").innerHTML = tr.debtInfoNote;
+
+      document.getElementById("sec4Title").textContent = tr.sec4Title;
+    }
+
+    function render() {
+      const tr = t();
+      applyAppearance();
+
+      const catSelect = document.getElementById("expCategory");
+      const currentCat = catSelect.value;
+      catSelect.innerHTML = state.categories.map(c => `<option value="${c}">${c}</option>`).join("");
+      if (state.categories.includes(currentCat)) catSelect.value = currentCat;
+
+      const totalExp = state.expenses.reduce((sum, e) => sum + e.amount, 0);
+      const remaining = state.salary - totalExp;
+
+      document.getElementById("totalSalaryDisplay").textContent = formatNum(state.salary);
+      document.getElementById("totalExpenseDisplay").textContent = formatNum(totalExp);
+      document.getElementById("heroDebtDisplay").textContent = formatNum(state.debtRemaining);
+      document.getElementById("remainingDisplay").textContent = formatNum(remaining);
+
+      // Debt Tab Rendering
+      const debtPaid = Math.max(0, state.debtTotal - state.debtRemaining);
+      const debtPct = state.debtTotal > 0 ? Math.min(100, Math.round((debtPaid / state.debtTotal) * 100)) : 0;
+      document.getElementById("debtRemainingDisplay").textContent = formatNum(state.debtRemaining);
+      document.getElementById("debtPaidDisplay").textContent = formatNum(debtPaid);
+      document.getElementById("debtProgressBar").style.width = debtPct + "%";
+      document.getElementById("debtProgressLabel").textContent = tr.debtPaidPct(debtPct);
+
+      // Expenses List Rendering
+      const listContainer = document.getElementById("expenseListContainer");
+      if (state.expenses.length === 0) {
+        listContainer.innerHTML = `<p style="color:var(--muted); font-size:0.9rem; text-align:center; padding:16px 0;">${tr.emptyList}</p>`;
+      } else {
+        listContainer.innerHTML = state.expenses.map(e => {
+          let badgeClass = "badge-nonfixed";
+          let badgeText = tr.badgeNonFixed;
+          if (e.type === "Fixed") {
+            badgeClass = "badge-fixed";
+            badgeText = tr.badgeFixed;
+          } else if (e.type === "Debt") {
+            badgeClass = "badge-debt";
+            badgeText = tr.badgeDebt;
+          }
+          return `
+            <div class="exp-item">
+              <div class="exp-info">
+                <span class="exp-name">${e.name}</span>
+                <div class="exp-meta">
+                  <span>${e.category}</span>
+                  <span class="badge ${badgeClass}">${badgeText}</span>
+                </div>
+              </div>
+              <div class="exp-right">
+                <span class="exp-amt">${formatNum(e.amount)}</span>
+                <button type="button" class="del-btn" onclick="deleteExpense(${e.id})" aria-label="Delete">✕</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Savings Guide Rendering
+      const fixedTotal = state.expenses.filter(e => e.type === "Fixed").reduce((s, e) => s + e.amount, 0);
+      const nonFixedList = state.expenses.filter(e => e.type === "Non-Fixed");
+      const nonFixedTotal = nonFixedList.reduce((s, e) => s + e.amount, 0);
+      const debtPaidMonth = state.expenses.filter(e => e.type === "Debt").reduce((s, e) => s + e.amount, 0);
+
+      const adviceBox = document.getElementById("savingsAdvice");
+      if (state.expenses.length === 0) {
+        adviceBox.innerHTML = tr.adviceEmpty;
+      } else {
+        const byCat = {};
+        nonFixedList.forEach(e => {
+          byCat[e.category] = (byCat[e.category] || 0) + e.amount;
+        });
+        const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+        const cut20 = Math.round(nonFixedTotal * 0.20);
+        const cut30 = Math.round(nonFixedTotal * 0.30);
+
+        let topCatTip = "";
+        if (sortedCats.length > 0) {
+          const [topCat, topVal] = sortedCats[0];
+          topCatTip = `<li>${tr.tipTopCat(topCat, formatNum(topVal))}</li>`;
+        }
+
+        adviceBox.innerHTML = `
+          <div style="margin-bottom:6px;">
+            <strong>${tr.fixedLabel}:</strong> ${formatNum(fixedTotal)} &nbsp;|&nbsp;
+            <strong>${tr.nonFixedLabel}:</strong> ${formatNum(nonFixedTotal)}
+            ${debtPaidMonth > 0 ? `&nbsp;|&nbsp; <strong>${tr.debtPaidLabel}:</strong> ${formatNum(debtPaidMonth)}` : ""}
+          </div>
+          <ul>
+            ${nonFixedTotal > 0 ? `
+              <li>${tr.tip20(formatNum(cut20))}</li>
+              <li>${tr.tip30(formatNum(cut30))}</li>
+              ${topCatTip}
+            ` : `<li>${tr.tipOnlyFixed}</li>`}
+            ${state.salary > 0 ? `<li>${tr.tipRate(Math.max(0, Math.round((remaining / state.salary) * 100)))}</li>` : ""}
+          </ul>
+        `;
+      }
+    }
+
+    if (state.salary > 0) document.getElementById("salaryInput").value = state.salary;
+    if (state.debtTotal > 0) document.getElementById("debtInput").value = state.debtTotal;
+    render();
+    switchTab(state.activeTab || "dashboard");
+  </script>
+</body>
+</html>
